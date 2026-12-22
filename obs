@@ -26,4 +26,10 @@ if [ ! -u "$app/chrome-sandbox" ]; then
 fi
 
 # Separate profile per version, so one version's updates can't affect another
-setsid "$app/obsidian" --user-data-dir="$profiles/$v" >/dev/null 2>&1 &
+profile="$profiles/$v"
+mkdir -p "$profile"
+# New profile: start with automatic updates off
+[ -e "$profile/obsidian.json" ] || echo '{"updateDisabled":true}' > "$profile/obsidian.json"
+# Remove any other version's downloaded update
+find "$profile" -maxdepth 1 -name 'obsidian-*.asar' ! -name "obsidian-$v.asar" -delete
+setsid "$app/obsidian" --user-data-dir="$profile" >/dev/null 2>&1 &
