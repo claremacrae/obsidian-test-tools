@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# obs           list installed Obsidian versions
+# obs 1.15.1    run that version, installing it first if needed
+set -euo pipefail
+root="$HOME/obsidian"
+profiles="$HOME/obsidian-profiles"
+mkdir -p "$root" "$profiles"
+
+if [ $# -eq 0 ]; then
+  find "$root" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V
+  exit
+fi
+
+v="$1"
+app="$root/$v"
+
+if [ ! -u "$app/chrome-sandbox" ]; then
+  tgz="$(mktemp)"
+  trap 'rm -f "$tgz"' EXIT
+  wget -O "$tgz" "https://github.com/obsidianmd/obsidian-releases/releases/download/v$v/obsidian-$v-arm64.tar.gz"
+  mkdir -p "$app"
+  tar xzf "$tgz" -C "$app" --strip-components=1
+  # Electron's sandbox helper must be setuid root
+  sudo chown root:root "$app/chrome-sandbox"
+  sudo chmod 4755 "$app/chrome-sandbox"
+fi
+
+# Separate profile per version, so one version's updates can't affect another
+setsid "$app/obsidian" --user-data-dir="$profiles/$v" >/dev/null 2>&1 &
