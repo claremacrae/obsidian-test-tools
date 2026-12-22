@@ -30,6 +30,6 @@ If `obs` isn't found, log out and back in.
 - Only works with public releases that have an ARM64 `.tar.gz` on the
   [Obsidian releases page](https://github.com/obsidianmd/obsidian-releases/releases).
 - Start Obsidian with `obs`, not its **Relaunch** button, which skips the update check.
-- Versions share plugins and settings if they open the same vault, so use a separate
+- Versions share plugins and settings if they open the same vault, so optionally use a separate
   copy of the test vault for each.
 - Tested on Ubuntu 26.04 LTS ARM64.
